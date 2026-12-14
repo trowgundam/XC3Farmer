@@ -1,0 +1,134 @@
+@font-face { font-family: "Aionios UI"; src: url("../ui/aionios-ui.woff2") format("woff2"); font-display: swap; font-weight: 400; }
+:root { font-family: "Aionios UI", "Segoe UI", sans-serif; font-size: 16px; --canvas: #0b0919; --panel: #160b40; --panel-deep: #080522; --raised: #241a42; --line: #926953; --line-soft: #4b3651; --text: #fff6e8; --muted: #c3b5c3; --copper: #df9d7a; --mint: #b1ffef; --gold: #ffdc6a; --red: #ed5245; --blue: #4f81f1; --green: #4ccc72; }
+body { background: linear-gradient(#141024c9,#0c0923e6), url("../ui/mnu_601_bg_all.0.png") center / cover fixed; }
+body::before { display: none; }
+h1,h2,h3,.brand strong,.progress-number,.stop-number,.recipe-title h2,.stop-heading h3,.info-panel h2,.startup-screen h1 { font-family: "Aionios UI", "Segoe UI", sans-serif; font-weight: 400; letter-spacing: 0; }
+h1 { font-size: 34px; text-shadow: 0 0 7px #b75737a0; }
+button,input,select { font-family: inherit; }
+input,select { background: #090623c9; border-color: #8c746c; border-radius: 0; }
+button { border-radius: 0; }
+.app-header { background: transparent; border-bottom: 0; }
+.brand strong { font-size: 36px; text-shadow: 0 0 8px #ef79445c; }
+.brand small { font-family: "Segoe UI",sans-serif; font-size: 10px; letter-spacing: 1.1px; color: #d8b598; }
+.brand-mark { border: 2px solid #ffd763; box-shadow: 0 0 8px #eaba3d80, inset 0 0 10px #eaba3d30; }
+.brand-mark .gem-icon { filter: drop-shadow(0 0 4px #ffd849); }
+.header-status { font-size: 13px; }
+.eyebrow { font-size: 12px; text-transform: none; font-weight: 400; letter-spacing: 0; }
+.toolbar { background: #0e0927b8; border-color: #664a53; }
+.toolbar > label { font-size: 14px; }
+.checklist-hint { font-size: 13px; }
+.section-count { font-size: 14px; }
+.role-icon { width: 32px; height: 32px; display: inline-block; background: url("../ui/icon_role.0.png") 0 0 / 128px 32px no-repeat; flex-shrink: 0; }
+.role-icon-attacker { background-position: -32px 0; }
+.role-icon-healer { background-position: -64px 0; }
+.role-icon-universal { background-position: -96px 0; }
+.gem-icon { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--role-color,var(--gold)) 55%, transparent)); }
+.recipe-panel, .info-panel, .farm-stop { background: linear-gradient(160deg,#130b2de8,#1c1353df); border: 1px solid #ad7c66; border-radius: 0; box-shadow: inset 0 0 0 3px #d4926510,0 0 8px #bd805b18; position: relative; }
+.recipe-panel::before,.info-panel::before,.farm-stop::before { content:""; position:absolute; pointer-events:none; inset:-9px; border: 38px solid transparent; border-image: url("../ui/window-frame.png") 88 / 38px stretch; opacity:.7; }
+.recipe-panel { position: sticky; padding: 28px 24px 20px; }
+.recipe-title { justify-content: center; margin-bottom: 22px; }
+.recipe-title .gem-icon { width: 46px; height: 46px; }
+.recipe-title h2 { font-size: 29px; text-shadow: 0 0 5px #c2694e80; }
+.recipe-title .eyebrow { font-size: 12px; }
+.recipe-rank { font-size: 14px; }
+.gem-effect { text-align: center; font-size: 18px; line-height: 1.5; min-height: 64px; padding-top: 2px; }
+.recipe-state { color: #e3996d; font-size: 16px; }
+.divider-title { font-size: 17px; gap: 0; }
+.divider-title::before,.divider-title::after { background: #9e6045; }
+.divider-title { border: 1px solid #8a4e3e; border-radius: 0; padding: 6px 12px; }
+.table-caption { font-size: 11px; }
+.recipe-ingredients li { font-size: 15px; padding: 12px 0; }
+.recipe-ingredients li strong { font-size: 16px; color: #fff2e0; }
+.recipe-ingredients small { font-size: 11px; }
+.primary-button, .secondary-button { background: #00001c; border: 2px solid #b65a3e; color: #fff4e3; border-radius: 0; font-size: 15px; font-weight: 400; box-shadow: 0 0 3px #bb714155; }
+.primary-button:hover { background: #28204a; border-color: #ffa962; color: #fff8e8; }
+.secondary-button { border-color: #855444; font-size: 14px; }
+.primary-button:disabled,.secondary-button:disabled { box-shadow: none; }
+.recipe-footnote { font-size: 11px; }
+.text-button { border-radius: 0; }
+.material-table th { background: #221136; font-size: 14px; }
+.material-table { font-size: 15px; }
+.material-name { font-size: 15px; }
+.material-name small { font-size: 11px; }
+.material-table input[type=number] { font-size: 15px; }
+.source-entry summary strong { font-size: 16px; }
+.source-entry small { font-size: 12px; }
+.source-detail { font-size: 14px; }
+.planner-note { font-size: 14px; }
+.stop-heading h3 { font-size: 27px; }
+.stop-heading .eyebrow { font-size: 13px; }
+.stop-meta { font-size: 13px; }
+.coverage { font-size: 13px; }
+.area-details,.method-note { font-size: 14px; }
+.info-panel p { font-size: 15px; }
+.info-panel h2 { font-size: 27px; }
+.loading-gem { background: #ffce50; filter: drop-shadow(0 0 10px #ffce50); }
+.loading-meter::after { background: var(--mint); }
+.startup-screen { background: radial-gradient(ellipse at center,#23164a77,transparent 65%); }
+@media(max-width:780px) { .brand strong{font-size:28px;} .brand small{font-size:9px;} h1{font-size:30px;} .toolbar > label{font-size:13px;} .recipe-panel{position:relative;} .material-name{font-size:13px;} .material-table th{font-size:11px;} }
+@media(max-width:540px) {
+    .material-table th { font-size: 10px; padding-inline: 4px; }
+    .material-title { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 14px; }
+    .material-name small { font-size: 9px; line-height: 12px; }
+}
+/* Owned and target ranks use the game's role colors and window framing. */
+.app-shell { max-width: 1800px; }
+.app-body { grid-template-columns: 194px minmax(0,1fr); }
+.sidebar { background: #100a2455; border-right: 0; padding-left: 16px; padding-right: 12px; }
+.sidebar > .eyebrow { color: #e5b682; font-size: 15px; }
+.nav-button { border: 1px solid transparent; font-size: 14px; line-height: 1.3; padding: 13px 12px; gap: 8px; }
+.nav-number { display: none; }
+.nav-button.active { border-color: #a07952; border-radius: 0; background: linear-gradient(90deg,#9e64252e,#201330); color: #ffe8af; box-shadow: 0 0 4px #ffb25140; }
+.nav-arrow { font-size: 25px; }
+.collection-progress { margin-inline: 10px; padding-top: 18px; }
+.collection-progress .eyebrow { font-size: 13px; }
+.progress-number { font-size: 36px; }
+.progress-number span { font: 15px "Aionios UI",sans-serif; }
+.collection-progress dl { font-size: 12px; line-height: 2.3; }
+.sidebar-note { display: none; }
+.main-content { padding-top: 24px; }
+.collection-layout { grid-template-columns: minmax(0,1fr) 330px; gap: 24px; }
+.gem-catalog { padding: 16px 12px 14px; background: linear-gradient(145deg,#231d2bdb,#1a1630dc); border: 1px solid #8b7660; border-radius: 0; box-shadow: inset 0 0 0 5px #a0946b12,inset 0 0 0 7px #00000030; }
+.role-section { margin-bottom: 14px; border-top: 0; }
+.role-section > h2 { text-transform: none; letter-spacing: 0; color: #fff0dc; font-size: 17px; padding: 8px; background: transparent; border-bottom: 1px solid #a6875b70; margin-bottom: 2px; }
+.role-section > h2 > span:last-child { font-size: 12px; letter-spacing: 0; }
+.gem-row, .gem-column-headings { display: grid; grid-template-columns: minmax(0,1fr) 144px 144px; align-items: center; gap: 12px; padding: 8px; }
+.gem-row { min-height: 62px; }
+.gem-row.selected { background: #d1c58d0b; }
+.gem-column-headings { padding-block: 10px 4px; font-size: 12px; color: var(--muted); }
+.gem-column-headings > span:not(:first-child) { text-align: center; }
+.gem-name { font-size: 15px; width: 100%; min-width: 0; gap: 10px; }
+.gem-name .gem-icon { width: 28px; height: 30px; }
+.recipe-arrow { display: none; }
+.rank-selector { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.mobile-rank-label { display: none; }
+.content-footer { font-family: "Segoe UI",sans-serif; }
+.recipe-title { gap: 12px; }
+.recipe-title h2 { font-size: 27px; }
+.recipe-ingredients li strong { min-width: 40px; text-align: right; }
+.divider-title::before,.divider-title::after { display: none; }
+@media(max-width:1250px) { .collection-layout { grid-template-columns:minmax(0,1fr) 290px; gap:18px; } .gem-row,.gem-column-headings { grid-template-columns:minmax(0,1fr) 136px 136px; gap:8px; } .recipe-panel { padding-inline:18px; } }
+@media(max-width:1080px) { .app-body { grid-template-columns:1fr; } .sidebar { padding:0 20px; background:#100a24f5; border-bottom:1px solid #8b6655; } .nav-button { font-size:14px; min-height:50px; padding:12px; } .nav-button.active { border-color:transparent; box-shadow:inset 0 -2px #ffdc6a; } .main-content { padding:24px 20px 0; } }
+@media(max-width:780px) { .collection-layout { display:flex; gap:24px; } .gem-row,.gem-column-headings { grid-template-columns:minmax(0,1fr) 144px 144px; } .recipe-panel { position:relative; } .nav-button { font-size:12px; } .section-count { font-size:12px; } }
+@media(max-width:540px) { .gem-row { grid-template-columns:1fr 1fr; gap:10px; padding:12px 8px; } .gem-name { grid-column:1/-1; min-height:38px; font-size:15px; } .gem-column-headings { display:none; } .mobile-rank-label { display:block; font-size:12px; color:var(--muted); } .gem-catalog { padding-inline:8px; } .nav-button { font-size:11px; padding-inline:6px; } .sidebar { padding-inline:8px; } .main-content { padding-inline:16px; } }
+
+.rank-picker { display:grid; grid-template-columns:44px 48px 44px; justify-content:center; align-items:center; width:100%; }
+.rank-step { display:grid; place-items:center; width:44px; min-height:48px; padding:4px; border:0; background:transparent; color:var(--copper); }
+.rank-step svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; }
+.rank-step:hover:not(:disabled) { background:#d9b78312; color:#ffe6ad; }
+.rank-step:disabled { opacity:.22; }
+.rank-current,.rank-option { position:relative; display:grid; place-items:center; width:48px; height:52px; padding:0; border:0; background:transparent; isolation:isolate; }
+.rank-current:hover,.rank-option:hover { background:transparent; }
+.rank-gem { width:44px; height:46px; background:#585565; clip-path:polygon(24% 0,76% 0,100% 50%,76% 100%,24% 100%,0 50%); pointer-events:none; }
+.colored > .rank-gem { background:var(--role-color,var(--gold)); }
+.rank-current:hover .rank-gem,.rank-option:hover .rank-gem { filter:brightness(1.2); }
+.rank-numeral { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:30px; height:30px; background:url("../ui/icon_gemlv.0.png") calc(var(--rank-index) * -30px) 0 / 300px 150px no-repeat; pointer-events:none; }
+.rank-zero { position:absolute; font:24px "Segoe UI",sans-serif; color:var(--text); pointer-events:none; }
+.rank-current[aria-expanded="true"]::after,.rank-option.selected::after { content:""; position:absolute; inset:-4px; background:url("../ui/mnu137_gemcursor.0.png") center / 60px 60px no-repeat; pointer-events:none; }
+.rank-popover { position:fixed; inset:auto; margin:0; padding:12px; width:290px; max-width:calc(100vw - 24px); max-height:calc(100dvh - 24px); overflow:auto; border:1px solid var(--copper); border-radius:0; background:#160e32; color:var(--text); box-shadow:0 6px 24px #0009,inset 0 0 0 3px #b67e5017; font-family:"Aionios UI","Segoe UI",sans-serif; }
+.rank-popover-title { font-size:13px; line-height:1.3; margin:0 0 10px; color:var(--copper); }
+.rank-options { display:grid; grid-template-columns:repeat(5,48px); gap:6px; }
+.rank-clear { display:block; width:100%; min-height:36px; margin-top:10px; padding:6px; border:0; border-top:1px solid var(--line-soft); background:transparent; border-radius:0; color:var(--muted); font-size:13px; }
+.rank-clear:hover { background:#fff1; color:var(--text); }
+.recipe-rank .rank-picker { width:136px; }
+@media(max-width:360px) { .gem-row { grid-template-columns:1fr; } .rank-selector { flex-direction:row; align-items:center; justify-content:space-between; } .rank-selector .rank-picker { width:136px; } }

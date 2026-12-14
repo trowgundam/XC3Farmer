@@ -1,0 +1,84 @@
+<section class="farm-items">
+    <button type="button" class="farm-items-toggle" aria-expanded="@(_expanded ? "true" : "false")" aria-controls="@_tableId" @onclick="() => _expanded = !_expanded">Materials</button>
+    <div id="@_tableId" hidden="@(!_expanded)">
+        @if (_expanded)
+        {
+            <div class="farm-table-wrap" role="region" aria-label="@($"Materials near {Stop.Target.Source.Name}")" tabindex="0">
+                <table class="farm-material-table">
+                    <colgroup><col class="farm-source-column" /><col class="farm-type-column" /><col /><col class="farm-quantity-column" /></colgroup>
+                    <thead><tr><th scope="col">Source</th><th scope="col">Type</th><th scope="col">Material</th><th scope="col" title="Inventory quantity">Quantity</th></tr></thead>
+                    @foreach (var group in _groups)
+                    {
+                        <tbody class="farm-source-group" data-source-index="@group.Sources[0].Index" @key="group.Key">
+                            @for (var index = 0; index < group.Drops.Count; index++)
+                            {
+                                var drop = group.Drops[index];
+                                var item = Items[drop.ItemId];
+                                var need = Needs.GetValueOrDefault(item.Id) ?? new MaterialNeed(item, 0, Inventory.GetValueOrDefault(item.Id), []);
+                                <tr class="farm-material-row rarity-@item.Rarity @(need.Remaining == 0 ? "covered" : "")" data-item-id="@item.Id" @key="item.Id">
+                                    @if (index == 0)
+                                    {
+                                        <th scope="rowgroup" rowspan="@group.Drops.Count" colspan="2" class="farm-sources-cell">
+                                            @foreach (var member in group.Sources)
+                                            {
+                                                var target = member.Target;
+                                                var source = target.Source;
+                                                <div class="farm-source-entry" data-source-id="@source.Id" data-source-index="@member.Index" @key="(source.Id, target.Position)">
+                                                    <div class="farm-source-info">
+                                                        <div class="farm-source-name"><span class="farm-source-marker" title="@(member.Index == 0 ? "Primary source" : $"Nearby source {member.Index}")">@(member.Index == 0 ? "◆" : member.Index.ToString())</span><span>@source.Name</span>
+                                                            @if (member.Index > 0)
+                                                            {
+                                                                <button type="button" class="farm-source-toggle" aria-label="@($"{(IgnoredSources.Contains(source.Id) ? "Include" : "Ignore")} source: {source.Name}")" title="@(IgnoredSources.Contains(source.Id) ? "Include source" : "Ignore source")" @onclick="() => OnToggleSource.InvokeAsync(source.Id)">@(IgnoredSources.Contains(source.Id) ? "+" : "×")</button>
+                                                            }
+                                                        </div>
+                                                        @if (member.Index > 0)
+                                                        {
+                                                            <small>@(source.Kind == "Enemy" ? source.LevelLabel + " · " : "")@Stop.Target.Position.DistanceTo(target.Position).ToString("0") units</small>
+                                                            @if (source.GoldCost > 0) { <small>@source.GoldCost.ToString("N0") G / batch</small> }
+                                                            @if (source.Requirements.Length > 0 || target.Position.Requirements.Length > 0) { <small class="spawn-condition">@source.Requirements @target.Position.Requirements</small> }
+                                                        }
+                                                    </div>
+                                                    <div class="farm-source-type"><abbr title="@source.TypeLabel" aria-label="@source.TypeLabel">@TypeCode(source)</abbr></div>
+                                                </div>
+                                            }
+                                        </th>
+                                    }
+                                    <td class="farm-material-name rarity-@item.Rarity" title="@group.RateText(item.Id)">@item.Name<small>@item.RarityName · @need.Remaining to find</small></td>
+                                    <td class="farm-material-quantity"><InventoryQuantity Value="need.Owned" Label="@($"{item.Name}, {item.RarityName}, {string.Join(", ", group.Sources.Select(source => source.Target.Source.Name))}")" ValueChanged="amount => OnSetInventory.InvokeAsync((item.Id, amount))" /></td>
+                                </tr>
+                            }
+                        </tbody>
+                    }
+                </table>
+            </div>
+        }
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public FarmStop Stop { get; set; } = default!;
+    [Parameter, EditorRequired] public IReadOnlyDictionary<int, Material> Items { get; set; } = new Dictionary<int, Material>();
+    [Parameter, EditorRequired] public IReadOnlyDictionary<int, MaterialNeed> Needs { get; set; } = new Dictionary<int, MaterialNeed>();
+    [Parameter] public IReadOnlyDictionary<int, int> Inventory { get; set; } = new Dictionary<int, int>();
+    [Parameter] public HashSet<int> IgnoredSources { get; set; } = [];
+    [Parameter] public EventCallback<int> OnToggleSource { get; set; }
+    [Parameter] public EventCallback<(int ItemId, int Quantity)> OnSetInventory { get; set; }
+    private readonly string _tableId = $"farm-materials-{Guid.NewGuid():N}";
+    private bool _expanded;
+    private FarmStop? _previousStop;
+    private List<FarmingTableGroup> _groups = [];
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(Stop, _previousStop)) return;
+        _groups = FarmingTableGroup.Create(Stop);
+        _previousStop = Stop;
+    }
+
+    private static string TypeCode(FarmingSource source) => source.Kind switch
+    {
+        "Enemy" => source.Unique ? "UM" : "M",
+        "Fabricator" => "F",
+        _ => "C"
+    };
+}

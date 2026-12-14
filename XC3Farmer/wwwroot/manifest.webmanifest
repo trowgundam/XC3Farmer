@@ -1,22 +1,18 @@
 {
-  "name": "XC3Farmer",
-  "short_name": "XC3Farmer",
+  "name": "Gem workshop | XC3 Farmer",
+  "short_name": "Gem workshop",
   "id": "./",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#03173d",
+  "background_color": "#13151e",
+  "theme_color": "#191a2b",
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "icon-512.png",
-      "type": "image/png",
-      "sizes": "512x512"
-    },
-    {
-      "src": "icon-192.png",
-      "type": "image/png",
-      "sizes": "192x192"
+      "src": "gem.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
     }
   ]
 }

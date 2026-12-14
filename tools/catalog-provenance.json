@@ -1,0 +1,136 @@
+{
+  "schemaVersion": 1,
+  "gemRanks": 200,
+  "gemFamilies": 20,
+  "items": 653,
+  "farmingSources": 1815,
+  "fabricators": 9,
+  "postgameScenario": 1571,
+  "excludedUnverifiedOrTemporaryPositions": 1328,
+  "positions": 12011,
+  "missingSourceItems": [
+    {
+      "id": 2597,
+      "name": "Glaring Eyeball",
+      "rarity": 0,
+      "kind": "Monster"
+    },
+    {
+      "id": 3245,
+      "name": "Gemstone",
+      "rarity": 0,
+      "kind": "Gemstone"
+    },
+    {
+      "id": 3246,
+      "name": "Pure Gemstone",
+      "rarity": 1,
+      "kind": "Gemstone"
+    },
+    {
+      "id": 3247,
+      "name": "Ultra Pure Gemstone",
+      "rarity": 2,
+      "kind": "Gemstone"
+    }
+  ],
+  "recipeConflicts": [],
+  "catalogSha256": "c76af96179c13796b59f5008d823b7fecfc7cc648228640daf218452d8456dc0",
+  "tables": {
+    "152F4D70": {
+      "archive": "dlc4",
+      "path": "btl/152F4D70.json",
+      "sha256": "c73c7f7bf20bb9ebc5ef5e401e53414d71403c581a961ad5e5aad220d43832d3"
+    },
+    "BTL_Enemy": {
+      "archive": "dlc4",
+      "path": "btl/BTL_Enemy.json",
+      "sha256": "f5add261404b4cd4e32fe5898b38d5d1d17736e86ddcf2d56d344c3cb3904a41"
+    },
+    "BTL_EnemyDrop_Appoint": {
+      "archive": "dlc4",
+      "path": "btl/BTL_EnemyDrop_Appoint.json",
+      "sha256": "96f4cd90a1e810d9adb70c8b1c9520014e7094adf8e18ba9f10e38a4ff2a21bc"
+    },
+    "BTL_EnemyDrop_Material": {
+      "archive": "dlc4",
+      "path": "btl/BTL_EnemyDrop_Material.json",
+      "sha256": "348fa287be922bad3fc4018e0fdbfb5681f061f0365891455eb8ce6ab4dcb9aa"
+    },
+    "BTL_Enhance": {
+      "archive": "dlc4",
+      "path": "btl/BTL_Enhance.json",
+      "sha256": "5720958bee548762b943ed664b1273ab48fffa2f03559e2cc102d56367cca4ef"
+    },
+    "BTL_GemCraft": {
+      "archive": "dlc4",
+      "path": "btl/BTL_GemCraft.json",
+      "sha256": "cd9781c525a50d0c2d088b754ae459990cca5f8766ade6dc93d87b90de333105"
+    },
+    "6EDF0096": {
+      "archive": "dlc4",
+      "path": "fld/6EDF0096.json",
+      "sha256": "d0d59def9d8fc957992fc7a04ca4f813bd1307c4982d4d7e57a75c80baad8919"
+    },
+    "7729B35C": {
+      "archive": "dlc4",
+      "path": "fld/7729B35C.json",
+      "sha256": "fcf8612c1a4c98575a75f1654178c79971088e074e1bd00496006880dd1773ad"
+    },
+    "FLD_ConditionList": {
+      "archive": "dlc4",
+      "path": "fld/FLD_ConditionList.json",
+      "sha256": "5c3a5510ade1cc7db9dc6f3f75f80b75dd790fce4c8f54d29e4bd5f688e9ff94"
+    },
+    "FLD_ConditionQuest": {
+      "archive": "dlc4",
+      "path": "fld/FLD_ConditionQuest.json",
+      "sha256": "3e1e401b9fc96683f79d8f2c2aacd3a1d9c753a7902ba624e9a33799b7223d90"
+    },
+    "FLD_ConditionScenario": {
+      "archive": "dlc4",
+      "path": "fld/FLD_ConditionScenario.json",
+      "sha256": "c6fab341d177b4424f1492a7fbc211d145e82082bc0e5b952fedf1400c19da55"
+    },
+    "FLD_EnemyData": {
+      "archive": "dlc4",
+      "path": "fld/FLD_EnemyData.json",
+      "sha256": "193b65e614fe9ee4462daf0760a6acf7ab4dfddef27178b7a41dcb6792a2fabe"
+    },
+    "msg_comspot_name": {
+      "archive": "dlc4",
+      "path": "gb/game/system/msg_comspot_name.json",
+      "sha256": "af15b23db3a13b4be57e60a3eb504d02621e39d266e3c5efb451b6949836a965"
+    },
+    "GMK_ComSpot": {
+      "archive": "dlc4",
+      "path": "map/GMK_ComSpot.json",
+      "sha256": "f6e4b684e6b10fdd146c7370f2eec1b2ff7feae687491b4e4096a45ce4efc69c"
+    },
+    "ITM_Collection": {
+      "archive": "dlc4",
+      "path": "sys/ITM_Collection.json",
+      "sha256": "c2ae54ce3d95dbe3a786bad9c612d50f2b51edd8581b68f5da0d866011d937f4"
+    },
+    "ITM_Cylinder": {
+      "archive": "dlc4",
+      "path": "sys/ITM_Cylinder.json",
+      "sha256": "44adc7691180ffbcf62dec63fea6cd784a355b7f5f2b6981248477748eed018f"
+    },
+    "ITM_Gem": {
+      "archive": "dlc4",
+      "path": "sys/ITM_Gem.json",
+      "sha256": "4325c80d3d0881eea7ce5783800d6d2376e08ea0749e97cb849d93f7ac87195a"
+    },
+    "SYS_MapList": {
+      "archive": "dlc4",
+      "path": "sys/SYS_MapList.json",
+      "sha256": "7f0a60e97297a489419c80b3c4642b470dbfc9ed372557a442525d66273b8ee0"
+    },
+    "SYS_GimmickLocation_dlc04": {
+      "archive": "dlc4",
+      "path": "dlc/SYS_GimmickLocation_dlc04.json",
+      "sha256": "cbc394edc1508a45c232d9312cf7e26c117a03ff44c48f4529f74e4fcf96cec5"
+    }
+  }
+}

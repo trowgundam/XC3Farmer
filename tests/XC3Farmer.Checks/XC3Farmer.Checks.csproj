@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup><Compile Include="../../XC3Farmer/Models/*.cs" Link="Models/%(Filename)%(Extension)" /><Compile Include="../../XC3Farmer/Services/CraftingPlanner.cs" Link="CraftingPlanner.cs" /></ItemGroup>
+</Project>

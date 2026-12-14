@@ -1,0 +1,55 @@
+@inject IJSRuntime Js
+
+<div class="rank-picker @Role.ToLowerInvariant()">
+    <button type="button" class="rank-step" disabled="@(Value <= Minimum)" aria-label="@($"Decrease {Label}")" @onclick="() => ValueChanged.InvokeAsync(Value - 1)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m13 3-7 7 7 7" /></svg>
+    </button>
+    <button type="button" class="rank-current @(Value > 0 && (!IsTarget || Value <= OwnedRank) ? "colored" : "")" id="@TriggerId" aria-label="@($"{Label}: {RankName(Value)}")" aria-haspopup="dialog" aria-expanded="false" aria-controls="@_id" @onclick="Open">
+        <span class="rank-gem" aria-hidden="true"></span>
+        @if (Value > 0)
+        {
+            <span class="rank-numeral" style="@($"--rank-index: {Value - 1}")" aria-hidden="true"></span>
+        }
+        else { <span class="rank-zero" aria-hidden="true">−</span> }
+    </button>
+    <button type="button" class="rank-step" disabled="@(Value >= 10)" aria-label="@($"Increase {Label}")" @onclick="() => ValueChanged.InvokeAsync(Value + 1)">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7" /></svg>
+    </button>
+    <div id="@_id" class="rank-popover @Role.ToLowerInvariant()" popover="auto" role="dialog" aria-label="@($"Choose {Label}")">
+        <p class="rank-popover-title">@Label</p>
+        <div class="rank-options">
+            @for (var rank = 1; rank <= 10; rank++)
+            {
+                var choice = rank;
+                <button type="button" class="rank-option @(!IsTarget || choice <= OwnedRank ? "colored" : "") @(Value == choice ? "selected" : "")" data-rank="@choice" aria-label="@($"{Gem.Roman[choice]} for {Label}")" aria-pressed="@(Value == choice)" @onclick="() => Choose(choice)">
+                    <span class="rank-gem" aria-hidden="true"></span>
+                    <span class="rank-numeral" style="@($"--rank-index: {choice - 1}")" aria-hidden="true"></span>
+                </button>
+            }
+        </div>
+        @if (AllowNone)
+        {
+            <button type="button" class="rank-clear" data-rank="0" aria-pressed="@(Value == 0)" @onclick="() => Choose(0)">None</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    [Parameter] public string Role { get; set; } = "Universal";
+    [Parameter] public bool IsTarget { get; set; }
+    [Parameter] public int OwnedRank { get; set; }
+    [Parameter] public bool AllowNone { get; set; } = true;
+    private readonly string _id = $"rank-picker-{Guid.NewGuid():N}";
+    private string TriggerId => $"{_id}-trigger";
+    private int Minimum => AllowNone ? 0 : 1;
+    private static string RankName(int value) => value == 0 ? "None" : Gem.Roman[value];
+    private async Task Open() => await Js.InvokeVoidAsync("xc3UI.openRankPicker", _id, TriggerId, Value);
+    private async Task Choose(int rank)
+    {
+        await ValueChanged.InvokeAsync(rank);
+        await Js.InvokeVoidAsync("xc3UI.closeRankPicker", _id, TriggerId);
+    }
+}

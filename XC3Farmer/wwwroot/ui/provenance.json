@@ -1,0 +1,194 @@
+{
+  "common_window_p.0.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "imageIndex": 0,
+    "sha256": "5dba0b4ff9b357be1257134118ecf9b79cd54f9c0a83378bf72bad0f39c715d4"
+  },
+  "common_window_p.1.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "imageIndex": 1,
+    "sha256": "ddbf791892c3adb2417475a6de08e2acfb960c4bdfbf8d9dbffc8c0b625825ab"
+  },
+  "common_window_p.2.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "imageIndex": 2,
+    "sha256": "5501e8b6a592b763017027c2f41e80194d1fc7687bd6d604306da6b6af523549"
+  },
+  "common_window_p.3.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "imageIndex": 3,
+    "sha256": "743188a7994d81486ed764dddc61ad33cf817f7bb1bdc05fcd1ee4b3867ac9ae"
+  },
+  "common_window_p.4.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "imageIndex": 4,
+    "sha256": "93b2aac27acc443ef5ed70d820273c2edf298b876c888885f510d6561e6d84ab"
+  },
+  "common_window_p.5.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "imageIndex": 5,
+    "sha256": "1e017d73c7fdaa7643c6a9a5deccab03c6872c164edfa49613f9622b932255d2"
+  },
+  "common_window_p.6.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "imageIndex": 6,
+    "sha256": "618a679d1285693bf55e5e6f60030732a165fbac21faedd2554e2f7e95ca56db"
+  },
+  "common_window_p.7.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "imageIndex": 7,
+    "sha256": "f5e10a02b2f843a46d8e43ad94f7ad01883cc9aa1954aead1b1f0a72de637082"
+  },
+  "common_window_p.8.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "imageIndex": 8,
+    "sha256": "3b5d581b8ea7d11963391964ba1779bd805264cd2b41d3a284817f3e35c44352"
+  },
+  "common_window_p2.0.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "imageIndex": 0,
+    "sha256": "fb265bb7379db6ed7b9977a45a11f15b1c4ca47547682fd7857c6157b4c2a0fe"
+  },
+  "common_window_p2.1.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "imageIndex": 1,
+    "sha256": "ff8e30d93adbd7ca86bfa836a31275c6fe9924fcd448c13b5127c1a240e019c6"
+  },
+  "common_window_p2.2.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "imageIndex": 2,
+    "sha256": "4e29df2a1abe8d373e4a47493770a62d55550cf4d5372cedf12c9c97a2ff91e2"
+  },
+  "common_window_p2.3.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "imageIndex": 3,
+    "sha256": "89fc18eaff71874e6f7b7b1364b16e2bb9acf3bf3261f5cd9e301500c3ec4c6c"
+  },
+  "common_window_p2.4.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "imageIndex": 4,
+    "sha256": "579ae4807afaa3ea6919968ea7ab63cef6b6c881d8a7b2b8a6168bcbaa1933d4"
+  },
+  "common_window_p2.5.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "imageIndex": 5,
+    "sha256": "5fb8bd5d974581a5a1d57c3b3169857989710866f6106c25da6372dd24ea9db6"
+  },
+  "common_window_p2.6.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "imageIndex": 6,
+    "sha256": "28c31a2426a2c9cef306e5b3616a2ede5943d8eecba3cee9598fa9c7d7f7513a"
+  },
+  "common_window_p2.7.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "imageIndex": 7,
+    "sha256": "d31df8d70bdac2b42b0e39c0a61f96d64ae03d8a729612b8235eea0fd38233cd"
+  },
+  "common_window_p2.8.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "imageIndex": 8,
+    "sha256": "35606bcb9122147934a4003958f34b44824024357814913b244194254fe7c0ec"
+  },
+  "common_line09.0.png": {
+    "source": "/menu/image/common_line09.wilay",
+    "imageIndex": 0,
+    "sha256": "204b26b44038a0e6e8c49ae5366dc28ef1ebedd99fe20f1b74083e44689cffb4"
+  },
+  "icon_role.0.png": {
+    "source": "/menu/image/icon_role.wilay",
+    "imageIndex": 0,
+    "sha256": "cd2c2807a5030363384f9dc28b07e469dbd3dd2cfde51b1f296b20da2517d899"
+  },
+  "icon_role2.0.png": {
+    "source": "/menu/image/icon_role2.wilay",
+    "imageIndex": 0,
+    "sha256": "0e57574b2aa55b609eaefd15fd4df028c779b15b2a2a5399bae2f2379f762385"
+  },
+  "icon_gemlv.0.png": {
+    "source": "/menu/image/icon_gemlv.wilay",
+    "imageIndex": 0,
+    "sha256": "ee18218391be29e38ae9cf0d768f32c9a39ef7d778e8bf0d0e8d56bed3b0c67f"
+  },
+  "mnu137_gemcursor.0.png": {
+    "source": "/menu/image/mnu137_gemcursor.wilay",
+    "imageIndex": 0,
+    "sha256": "29b164fcfa9f65beea4512e5850f9a4e4b408fed0d34e76771661814852a31b9"
+  },
+  "mnu137_gemcursor_active.0.png": {
+    "source": "/menu/image/mnu137_gemcursor_active.wilay",
+    "imageIndex": 0,
+    "sha256": "764e31194a0fd1405fff9582c56e0f012b2a43c43f57dd41e9053ce29d67861e"
+  },
+  "mnu_601_bg_all.0.png": {
+    "source": "/menu/image/mnu_601_bg_all.wilay",
+    "imageIndex": 0,
+    "sha256": "c5f3ac19bcadca2f48b6650b8e58b9705753bf72abef1b00eef7d49825000f00"
+  },
+  "common_check.1.png": {
+    "source": "/menu/image/common_check.wilay",
+    "imageIndex": 1,
+    "sha256": "e21ce832b315ea203630c893f9d0bd813353923cf411156cb0dc352200dadb71"
+  },
+  "common_flame_craft.0.png": {
+    "source": "/menu/image/common_flame_craft.wilay",
+    "imageIndex": 0,
+    "sha256": "60b43077364da75cf6f104e1d5208d19625c720766820384939b6ebf70055874"
+  },
+  "common_flame_craft.1.png": {
+    "source": "/menu/image/common_flame_craft.wilay",
+    "imageIndex": 1,
+    "sha256": "4ccb4d3b0c8f9edf4eaed934808065d958b0005b67e247734bfb3c885eb305a5"
+  },
+  "common_flame_craft.2.png": {
+    "source": "/menu/image/common_flame_craft.wilay",
+    "imageIndex": 2,
+    "sha256": "c6f92a0bc4b51044048559afce1ac9ddd60afc4b73ac6540fe31d348496766b6"
+  },
+  "rarity-rare.png": {
+    "source": "/menu/image/icon_rarity.wilay",
+    "imageIndex": 0,
+    "crop": [
+      72,
+      0,
+      73,
+      21
+    ],
+    "colorSample": [
+      72,
+      8
+    ],
+    "conversion": "Original alpha gradient with the tile base color throughout, omitting the pale highlight.",
+    "sha256": "fe84686bb1d49c34683ec834093343845faeda84a8413e4bbb0c2ade7c95e57b"
+  },
+  "rarity-legendary.png": {
+    "source": "/menu/image/icon_rarity.wilay",
+    "imageIndex": 0,
+    "crop": [
+      120,
+      0,
+      121,
+      21
+    ],
+    "colorSample": [
+      120,
+      8
+    ],
+    "conversion": "Original alpha gradient with the tile base color throughout, omitting the pale highlight.",
+    "sha256": "0e0432a93bf43e14be763610eb7ed1cdf3e69d680c2a60af1d9529e6bc485849"
+  },
+  "window-fill.png": {
+    "source": "/menu/image/common_window_p.wilay",
+    "conversion": "Nine-slice assembly",
+    "sha256": "7c1deabfcf1249bd84f8ff738c12c5c2f0eaa797e3c0a1f7ab703d9745d03d5e"
+  },
+  "window-frame.png": {
+    "source": "/menu/image/common_window_p2.wilay",
+    "conversion": "Nine-slice assembly",
+    "sha256": "5a3928894cadc1e56fa229958a240e6cfb3a82d51bde58211c62d263161421eb"
+  },
+  "aionios-ui.woff2": {
+    "source": "/menu/font/ascii.wifnt",
+    "conversion": "Outlines from a 4x distance-field mask at level 120. 173 supplied Latin glyphs.",
+    "sha256": "f3dd7bb288960ae6ddfc05b6325f15ec402e52364dfea108467cd4441d8545fd"
+  }
+}

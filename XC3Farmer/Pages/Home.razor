@@ -1,7 +1,374 @@
-﻿@page "/"
+@page "/"
+@inject HttpClient Http
+@inject ProgressStore Store
+@inject IJSRuntime Js
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Gem workshop | XC3 Farmer</PageTitle>
 
-<h1>Hello, world!</h1>
+@if (_catalog is null)
+{
+    <main class="startup-screen">
+        <div class="loading-gem" aria-hidden="true"></div>
+        <h1>Gem workshop</h1>
+        <p role="status">@(_loadError ?? "Reading gem and farming data...")</p>
+        @if (_loadError is not null) { <a class="primary-button" href="">Try again</a> }
+    </main>
+}
+else
+{
+    <div class="app-shell">
+        <header class="app-header">
+            <a class="brand" href="" aria-label="XC3 Farmer home"><span class="brand-mark" aria-hidden="true"><GemIcon /></span><span><small>Xenoblade Chronicles 3</small><strong>Gem workshop</strong></span></a>
+            <div class="header-status"><span class="status-light" aria-hidden="true"></span>@(_saveError is null ? "Saved in this browser" : "Progress is not saved")</div>
+            <button class="backup-shortcut" @onclick="Export">Export progress <span aria-hidden="true">↗</span></button>
+        </header>
+        <div class="app-body">
+            <aside class="sidebar">
+                <p class="eyebrow">Camp menu</p>
+                <nav aria-label="Workshop sections">
+                    @foreach (var (name, index) in Tabs.Select((n, i) => (n, i)))
+                    {
+                        <button class="nav-button @(_tab == index ? "active" : "")" aria-current="@(_tab == index ? "page" : null)" @onclick="() => ChangeTab(index)"><span class="nav-number">0@(index + 1)</span>@name<span class="nav-arrow" aria-hidden="true">›</span></button>
+                    }
+                </nav>
+                <div class="collection-progress">
+                    <p class="eyebrow">Collection record</p>
+                    <p class="progress-number">@ReachedTargets<span> / @ActiveTargets</span></p>
+                    <progress max="@Math.Max(1, ActiveTargets)" value="@ReachedTargets" aria-label="Gem targets reached"></progress>
+                    <p>Targets reached</p>
+                    <dl><div><dt>Upgrades planned</dt><dd>@PlannedUpgrades</dd></div><div><dt>Materials to find</dt><dd>@_needs.Count(n => n.Remaining > 0)</dd></div><div><dt>Total items needed</dt><dd>@_needs.Sum(n => n.Remaining).ToString("N0")</dd></div></dl>
+                </div>
+                <div class="sidebar-note"><span class="small-diamond" aria-hidden="true"></span><p>Main game · Switch<br />Owned and target ranks</p></div>
+            </aside>
+            <main id="main-content" class="main-content">
+                @if (_saveError is not null) { <div class="error-notice" role="alert">@_saveError <button class="text-button" @onclick="() => ChangeTab(3)">Open backup & data</button></div> }
+                @if (_message is not null) { <div class="success-notice" role="status">@_message<button aria-label="Dismiss notification" @onclick="() => _message = null">×</button></div> }
+                @if (_tab == 0)
+                {
+                    <div class="section-intro"><div><h1>Your gem collection</h1></div><span class="section-count">20 gems · 10 ranks</span></div>
+                    <div class="toolbar collection-toolbar">
+                        <label class="search-label"><span class="sr-only">Search gems</span><input type="search" placeholder="Search gems or effects" @bind="_gemSearch" @bind:event="oninput" /></label>
+                        <label>Role<select @bind="_role"><option value="">All roles</option>@foreach (var role in Roles) { <option>@role</option> }</select></label>
+                        <label class="checkbox-label"><input type="checkbox" @bind="_upgradesOnly" />Upgrades only</label>
+                    </div>
+                    <div class="collection-layout">
+                        <div class="gem-catalog">
+                            @foreach (var role in Roles.Where(role => _role.Length == 0 || role == _role))
+                            {
+                                var families = VisibleFamilies.Where(f => f.First().Role == role).ToList();
+                                @if (families.Count > 0)
+                                {
+                                    <section class="role-section @role.ToLowerInvariant()">
+                                        <h2><RoleIcon Role="@role" />@role<span>@families.Count(f => _progress.TargetRank(f.Key) > 0 && !_progress.NeedsUpgrade(f.Key)) / @families.Count(f => _progress.TargetRank(f.Key) > 0)</span></h2>
+                                        <div class="gem-column-headings" aria-hidden="true"><span>Gem</span><span>Owned</span><span>Target</span></div>
+                                        @foreach (var family in families)
+                                        {
+                                            var ownedRank = _progress.OwnedRank(family.Key);
+                                            var targetRank = _progress.TargetRank(family.Key);
+                                            var name = family.First().Name;
+                                            <div class="gem-row @(_selectedGem?.Family == family.Key ? "selected" : "")" @key="family.Key">
+                                                <button class="gem-name" @onclick="() => InspectGem(RecipeFor(family.Key))" title="View recipe"><GemIcon Role="@role" /><span>@name</span></button>
+                                                <div class="rank-selector"><span class="mobile-rank-label">Owned</span><RankPicker Value="ownedRank" ValueChanged="rank => SetOwnedRank(family.Key, rank)" Label="@($"Owned rank: {name}")" Role="@role" /></div>
+                                                <div class="rank-selector"><span class="mobile-rank-label">Target</span><RankPicker Value="targetRank" ValueChanged="rank => SetTargetRank(family.Key, rank)" Label="@($"Target rank: {name}")" Role="@role" IsTarget="true" OwnedRank="ownedRank" /></div>
+                                            </div>
+                                        }
+                                    </section>
+                                }
+                            }
+                            @if (!VisibleFamilies.Any()) { <div class="empty-state"><h2>No gems match</h2></div> }
+                        </div>
+                        @if (_selectedGem is { } selected)
+                        {
+                            <aside class="recipe-panel" aria-label="Selected gem recipe">
+                                <button class="text-button mobile-back" @onclick="BackToGems">‹ Back to gems</button>
+                                <div class="recipe-title"><GemIcon Role="@selected.Role" /><div><p class="eyebrow">@selected.Role gem</p><h2>@selected.DisplayName</h2></div></div>
+                                <div class="recipe-rank"><span>Recipe rank</span><RankPicker Value="selected.Rank" ValueChanged="SelectRank" Label="Recipe rank" Role="@selected.Role" AllowNone="false" /></div>
+                                <p class="gem-effect">@selected.Effect</p>
+                                <p class="recipe-state">Owned: @RankLabel(_progress.OwnedRank(selected.Family))</p>
+                                <h3 class="divider-title">Materials</h3>
+                                <p class="table-caption">Owned / required</p>
+                                <ul class="recipe-ingredients">
+                                    @foreach (var ingredient in selected.Ingredients)
+                                    {
+                                        var item = _items[ingredient.ItemId];
+                                        var owned = _progress.Inventory.GetValueOrDefault(item.Id);
+                                        <li class="@(owned >= ingredient.Quantity ? "covered" : "")"><button @onclick="() => OpenMaterial(item.Id)"><span class="rarity-dots rarity-@item.Rarity" aria-hidden="true">@RarityDots(item)</span><span>@item.Name<small>@item.RarityName</small></span></button><strong>@owned <span>/ @ingredient.Quantity</span></strong></li>
+                                    }
+                                </ul>
+                                <button class="primary-button full-width" disabled="@(!CraftingPlanner.CanCraft(selected, _progress))" @onclick="() => CraftGem(selected)">Craft with inventory</button>
+                                <p class="recipe-footnote">Crafting deducts materials.</p>
+                            </aside>
+                        }
+                    </div>
+                }
+                else if (_tab == 1)
+                {
+                    <div class="section-intro"><div><h1>Materials & inventory</h1></div><span class="section-count">@_needs.Sum(n => n.Remaining).ToString("N0") items needed</span></div>
+                    <div class="toolbar material-toolbar">
+                        <label class="search-label"><span class="sr-only">Search materials</span><input type="search" placeholder="Search materials" @bind="_materialSearch" @bind:event="oninput" @bind:after="FilterMaterials" /></label>
+                        <label>Type<select @bind="_kind" @bind:after="FilterMaterials"><option value="">All types</option><option>Monster</option><option>Collectible</option><option>Gemstone</option><option>Ether</option></select></label>
+                        <label>Rarity<select @bind="_rarity" @bind:after="FilterMaterials"><option value="-1">All rarities</option><option value="0">Common</option><option value="1">Rare</option><option value="2">Legendary</option></select></label>
+                        <label class="checkbox-label"><input type="checkbox" @bind="_onlyMissing" @bind:after="FilterMaterials" />Still needed</label>
+                        <label class="checkbox-label"><input type="checkbox" @bind="_entireCatalog" @bind:after="FilterMaterials" />Entire catalog</label>
+                    </div>
 
-Welcome to your new app.
+                    <div class="material-table-wrap @(_filteredMaterials.Count == 0 ? "empty" : "")" tabindex="0" role="region" aria-label="Material inventory" @ref="_materialViewport">
+                        <table class="material-table" aria-rowcount="@(_filteredMaterials.Count + 1)"><thead><tr><th scope="col">Material</th><th scope="col">Required</th><th scope="col">Inventory</th><th scope="col">To find</th></tr></thead><tbody>
+                            <Virtualize Items="_materialsBeforeExpanded" Context="need" ItemSize="64" OverscanCount="5" SpacerElement="tr">
+                                @MaterialRow(need)
+                            </Virtualize>
+                            @if (_expandedMaterial is { } need)
+                            {
+                                @MaterialRow(need)
+                                <tr class="expanded-material"><td colspan="4"><div class="material-detail"><h3>@need.Item.Name <span>@need.Item.RarityName</span></h3>
+                                    @if (need.UsedBy.Count > 0) { <p>Needed by @string.Join(", ", need.UsedBy.Select(g => g.DisplayName)).</p> }
+                                    <SourceList Sources="@GetSources(need.Item.Id)" ItemId="need.Item.Id" IgnoredSources="_progress.IgnoredSources" OnToggleSource="ToggleSource" />
+                                </div></td></tr>
+                            }
+                            <Virtualize Items="_materialsAfterExpanded" Context="need" ItemSize="64" OverscanCount="5" SpacerElement="tr">
+                                @MaterialRow(need)
+                            </Virtualize>
+                        </tbody></table>
+                        @if (_filteredMaterials.Count == 0) { <div class="empty-state"><h2>No materials match</h2></div> }
+                    </div>
+                    <div class="material-count">@_filteredMaterials.Count materials</div>
+                }
+                else if (_tab == 3)
+                {
+                    <div class="section-intro"><div><h1>Backup & data</h1></div></div>
+                    <div class="backup-grid">
+                        <section class="info-panel"><h2>Your progress</h2><p>Saved in this browser. Export to back up or transfer.</p><button class="primary-button" @onclick="Export">Export JSON</button><h3>Restore a backup</h3><label class="file-label">Choose a progress file<InputFile accept=".json,application/json" OnChange="ReadImport" /></label>
+                            @if (_importError is not null) { <p class="error-notice" role="alert">@_importError</p> }
+                            @if (_pendingImport is { } pending)
+                            {
+                                <div class="import-preview"><p>@pending.OwnedRanks.Count(r => r.Value > 0) gems owned · @pending.Inventory.Count(i => i.Value > 0) inventory entries. Replaces current progress.</p><button class="primary-button" @onclick="ConfirmImport">Replace progress</button><button class="secondary-button" @onclick="() => _pendingImport = null">Cancel</button></div>
+                            }
+                            @if (_rawSaved is not null && _storageBlocked) { <button class="secondary-button" @onclick="ExportUnreadable">Export unreadable saved data</button> }
+                        </section>
+                        <section class="info-panel"><h2>Game data</h2><p>Recipes, effects, item names, rarities, drop weights, and coordinates were extracted from your supplied Switch game, update v655360, and DLC archives.</p><dl class="data-counts"><div><dt>Gem ranks</dt><dd>200</dd></div><div><dt>Recipe materials</dt><dd>@_catalog.Items.Count</dd></div><div><dt>Farming source variants</dt><dd>@_catalog.Sources.Count.ToString("N0")</dd></div></dl><p>Main game only. Materials only.</p><details class="method-note"><summary>Data notes</summary><p>Rates are per material roll, before bonuses. Only repeatable sources available after the main story and side quests are included.</p><p>Location names use the containing area or nearest named location. Unlocks and time/weather conditions are noted. Sources with unresolved conditions are excluded.</p></details></section>
+                    </div>
+                }
+                @if (_plannerVisited)
+                {
+                    <div hidden="@(_tab != 2)"><FarmingView Catalog="_catalog" Needs="_needs" Inventory="_progress.Inventory" IgnoredSources="_progress.IgnoredSources" OnToggleSource="ToggleSource" Preferences="_progress.FarmingPreferences" OnPreferencesChanged="SetFarmingPreferences" OnSetInventory="SetPlannerInventory" /></div>
+                }
+                <footer class="content-footer"><span>XC3 FARMER</span><span>Materials only</span><span>Unofficial fan tool</span></footer>
+            </main>
+        </div>
+    </div>
+}
+
+@code {
+    private static readonly string[] Tabs = ["Gem collection", "Materials & inventory", "Farming planner", "Backup & data"];
+    private static readonly string[] Roles = ["Defender", "Attacker", "Healer", "Universal"];
+    private Catalog? _catalog;
+    private Progress _progress = new();
+    private Dictionary<int, Material> _items = [];
+    private Dictionary<int, List<SourceDrop>> _sources = [];
+    private List<MaterialNeed> _needs = [];
+    private List<MaterialNeed> _filteredMaterials = [], _materialsBeforeExpanded = [], _materialsAfterExpanded = [];
+    private MaterialNeed? _expandedMaterial;
+    private ElementReference _materialViewport;
+    private bool _resetMaterialScroll;
+    private int? _focusMaterial;
+    private Gem? _selectedGem;
+    private string? _loadError, _saveError, _message, _rawSaved, _importError;
+    private Progress? _pendingImport;
+    private bool _storageBlocked, _scrollRecipe, _plannerVisited;
+    private int _tab;
+    private string _gemSearch = "", _role = "", _materialSearch = "", _kind = "";
+    private int _rarity = -1;
+    private bool _upgradesOnly, _onlyMissing = true, _entireCatalog;
+    private int? _expandedItem;
+
+    private IEnumerable<IGrouping<int, Gem>> Families => _catalog!.Gems.GroupBy(g => g.Family);
+    private int ActiveTargets => Families.Count(f => _progress.TargetRank(f.Key) > 0);
+    private int ReachedTargets => Families.Count(f => _progress.TargetRank(f.Key) > 0 && !_progress.NeedsUpgrade(f.Key));
+    private int PlannedUpgrades => Families.Count(f => _progress.NeedsUpgrade(f.Key));
+    private IEnumerable<IGrouping<int, Gem>> VisibleFamilies => Families.Where(f =>
+        (_role.Length == 0 || f.First().Role == _role) && (!_upgradesOnly || _progress.NeedsUpgrade(f.Key)) &&
+        (_gemSearch.Length == 0 || f.First().Name.Contains(_gemSearch, StringComparison.OrdinalIgnoreCase) ||
+         f.Any(g => g.Effect.Contains(_gemSearch, StringComparison.OrdinalIgnoreCase))));
+    private Gem RecipeFor(int family) => _catalog!.Gems.First(g => g.Family == family &&
+        g.Rank == Math.Max(1, _progress.TargetRank(family) > 0 ? _progress.TargetRank(family) : _progress.OwnedRank(family)));
+    private static string RankLabel(int rank) => rank == 0 ? "None" : Gem.Roman[rank];
+
+    private RenderFragment<MaterialNeed> MaterialRow => need => @<tr class="material-row @(need.Remaining == 0 ? "covered" : "")" @key="need.Item.Id" data-item-id="@need.Item.Id"><td><button class="material-name" title="@need.Item.Name" aria-expanded="@(_expandedItem == need.Item.Id)" @onclick="() => ExpandMaterial(need.Item.Id)"><span class="rarity-dots rarity-@need.Item.Rarity" aria-hidden="true">@RarityDots(need.Item)</span><span class="material-label"><span class="material-title">@need.Item.Name</span><small>@need.Item.RarityName · @need.Item.Kind</small></span><span aria-hidden="true">@(_expandedItem == need.Item.Id ? "−" : "+")</span></button></td><td>@need.Required</td><td><input aria-label="@($"Inventory: {need.Item.Name}, {need.Item.RarityName}")" type="number" min="0" max="999999" value="@need.Owned" @onchange="e => SetInventory(need.Item.Id, e)" /></td><td class="remaining">@(need.Remaining == 0 ? "✓" : need.Remaining.ToString())</td></tr>;
+
+    private void RefreshMaterials()
+    {
+        IEnumerable<MaterialNeed> rows = _needs;
+        if (_entireCatalog)
+        {
+            var needs = _needs.ToDictionary(n => n.Item.Id);
+            rows = _catalog!.Items.Select(i => needs.GetValueOrDefault(i.Id) ?? new MaterialNeed(i, 0, _progress.Inventory.GetValueOrDefault(i.Id), []));
+        }
+        _filteredMaterials = rows.Where(n => (!_onlyMissing || n.Remaining > 0) && (_kind.Length == 0 || n.Item.Kind == _kind) && (_rarity < 0 || n.Item.Rarity == _rarity) && n.Item.Name.Contains(_materialSearch, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(n => n.Item.Name, StringComparer.OrdinalIgnoreCase).ThenByDescending(n => n.Item.Rarity).ThenBy(n => n.Item.Id).ToList();
+        SplitMaterials();
+    }
+
+    private void SplitMaterials()
+    {
+        var index = _filteredMaterials.FindIndex(n => n.Item.Id == _expandedItem);
+        _expandedMaterial = index < 0 ? null : _filteredMaterials[index];
+        // .NET 10's virtualizer needs equal-height rows. Keep the open detail outside
+        // both virtualized ranges so source expansion cannot distort their measurements.
+        _materialsBeforeExpanded = index < 0 ? _filteredMaterials : _filteredMaterials.GetRange(0, index);
+        _materialsAfterExpanded = index < 0 ? [] : _filteredMaterials.GetRange(index + 1, _filteredMaterials.Count - index - 1);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _catalog = await Http.GetFromJsonAsync<Catalog>("data/catalog.json") ?? throw new InvalidDataException();
+            _items = _catalog.Items.ToDictionary(i => i.Id);
+            _sources = _catalog.Sources.SelectMany(s => s.Drops.Select(d => new SourceDrop(s, d))).GroupBy(s => s.Drop.ItemId)
+                .ToDictionary(g => g.Key, g => g.OrderBy(s => !s.Drop.Farmable).ThenBy(s => !s.Source.Repeatable).ThenByDescending(s => s.Drop.Expected).ThenBy(s => s.Source.Level).ToList());
+            try
+            {
+                _rawSaved = await Store.LoadAsync();
+                if (_rawSaved is not null) _progress = Progress.Read(_rawSaved, _catalog);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                _storageBlocked = true;
+                _saveError = "Saved progress is unreadable. Changes are temporary. Restore a backup to resume saving.";
+            }
+            catch (JSException) { _saveError = "Browser storage unavailable. Export before closing."; }
+            _selectedGem = RecipeFor(1);
+            Recalculate();
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or InvalidDataException)
+        {
+            _catalog = null;
+            _loadError = "Game data could not be loaded. Check your connection and reload.";
+        }
+    }
+
+    private void Recalculate()
+    {
+        _needs = CraftingPlanner.Calculate(_catalog!, _progress);
+        RefreshMaterials();
+    }
+    private void ChangeTab(int tab) { _tab = tab; _message = null; if (tab == 2) _plannerVisited = true; }
+    private void InspectGem(Gem gem) { _selectedGem = gem; _scrollRecipe = true; }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_scrollRecipe)
+        {
+            _scrollRecipe = false;
+            await Js.InvokeVoidAsync("xc3UI.focusRecipe");
+        }
+        if (_tab == 1 && _resetMaterialScroll)
+        {
+            _resetMaterialScroll = false;
+            await Js.InvokeVoidAsync("xc3UI.resetScroll", _materialViewport);
+        }
+        if (_tab == 1 && _focusMaterial is { } itemId)
+        {
+            _focusMaterial = null;
+            await Js.InvokeVoidAsync("xc3UI.focusMaterial", itemId);
+        }
+    }
+    private async Task BackToGems() => await Js.InvokeVoidAsync("xc3UI.focusGem");
+    private void SelectRank(int rank)
+    {
+        if (rank is >= 1 and <= 10)
+            _selectedGem = _catalog!.Gems.First(g => g.Family == _selectedGem!.Family && g.Rank == rank);
+    }
+    private async Task SetOwnedRank(int family, int rank)
+    {
+        if (rank is < 0 or > 10) return;
+        _progress.OwnedRanks[family] = rank;
+        _selectedGem = RecipeFor(family);
+        Recalculate();
+        await Save();
+    }
+    private async Task SetTargetRank(int family, int rank)
+    {
+        if (rank is < 0 or > 10) return;
+        _progress.TargetRanks[family] = rank;
+        _selectedGem = RecipeFor(family);
+        Recalculate();
+        await Save();
+    }
+    private async Task CraftGem(Gem gem)
+    {
+        if (!CraftingPlanner.Craft(gem, _progress)) return;
+        _message = $"Crafted {gem.DisplayName}.";
+        Recalculate();
+        await Save();
+    }
+    private async Task SetInventory(int itemId, ChangeEventArgs e)
+    {
+        if (!int.TryParse(e.Value?.ToString(), out var amount) || amount is < 0 or > 999999)
+        {
+            _message = "Quantity must be a whole number from 0 to 999,999.";
+            return;
+        }
+        _progress.Inventory[itemId] = amount;
+        Recalculate();
+        await Save();
+    }
+    private async Task Save()
+    {
+        if (_storageBlocked) return;
+        try { await Store.SaveAsync(_progress); _saveError = null; }
+        catch (JSException) { _saveError = "Could not save progress. Export before closing."; }
+    }
+    private async Task Export()
+    {
+        try { await Store.ExportAsync(_progress); }
+        catch (JSException) { _saveError = "Backup download failed. Check browser download settings."; }
+    }
+    private async Task ExportUnreadable() => await Js.InvokeVoidAsync("xc3Storage.download", "xc3-unreadable-progress.json", _rawSaved);
+    private void OpenMaterial(int id)
+    {
+        _tab = 1; _materialSearch = _items[id].Name; _rarity = _items[id].Rarity;
+        _kind = ""; _onlyMissing = false; _entireCatalog = true; _expandedItem = id;
+        FilterMaterials();
+    }
+    private void ExpandMaterial(int id)
+    {
+        _expandedItem = _expandedItem == id ? null : id;
+        _focusMaterial = id;
+        SplitMaterials();
+    }
+    private List<SourceDrop> GetSources(int id) => _sources.GetValueOrDefault(id) ?? [];
+    private async Task ToggleSource(int id)
+    {
+        if (!_progress.IgnoredSources.Add(id)) _progress.IgnoredSources.Remove(id);
+        await Save();
+    }
+    private async Task SetFarmingPreferences(FarmingPreferences preferences)
+    {
+        _progress.FarmingPreferences = preferences;
+        await Save();
+    }
+    private Task SetPlannerInventory((int ItemId, int Quantity) update) =>
+        SetInventory(update.ItemId, new ChangeEventArgs { Value = update.Quantity });
+    private void FilterMaterials() { RefreshMaterials(); _resetMaterialScroll = true; }
+    private static string RarityDots(Material item) => new('◆', item.Rarity + 1);
+    private async Task ReadImport(InputFileChangeEventArgs e)
+    {
+        _pendingImport = null; _importError = null;
+        try
+        {
+            using var reader = new StreamReader(e.File.OpenReadStream(1_000_000));
+            _pendingImport = Progress.Read(await reader.ReadToEndAsync(), _catalog!);
+        }
+        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+        {
+            _importError = "Invalid backup or file exceeds 1 MB. Progress unchanged.";
+        }
+    }
+    private async Task ConfirmImport()
+    {
+        if (_pendingImport is null) return;
+        _progress = _pendingImport; _pendingImport = null; _storageBlocked = false;
+        _selectedGem = RecipeFor(_selectedGem?.Family ?? 1);
+        Recalculate(); await Save(); _message = "Backup restored.";
+    }
+}

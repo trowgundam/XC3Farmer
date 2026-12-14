@@ -1,0 +1,82 @@
+@inject IJSRuntime Js
+
+<details class="farming-priorities">
+    <summary>Priorities</summary>
+    <div class="priority-heading"><span>Top priority wins</span><button type="button" class="text-button" aria-label="Reset farming priorities" @onclick="() => PreferencesChanged.InvokeAsync(new FarmingPreferences())">Reset</button></div>
+    <div class="priority-columns">
+        <section><h2>Ranking</h2><ol class="priority-order" aria-label="Ranking priorities">
+            @for (var i = 0; i < Preferences.Criteria.Count; i++)
+            {
+                var index = i;
+                var criterion = Preferences.Criteria[index];
+                var label = FarmingPreferences.Label(criterion);
+                <li @key="criterion"><span class="priority-number">@(index + 1)</span><span>@label</span><div class="priority-buttons">
+                    <button type="button" id="@ControlId("criterion", criterion.ToString(), "up")" disabled="@(index == 0)" aria-label="@($"Move {label} up")" @onclick="() => MoveCriterion(index, -1)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 13 7-7 7 7" /></svg></button>
+                    <button type="button" id="@ControlId("criterion", criterion.ToString(), "down")" disabled="@(index == Preferences.Criteria.Count - 1)" aria-label="@($"Move {label} down")" @onclick="() => MoveCriterion(index, 1)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 7 7 7 7-7" /></svg></button>
+                </div></li>
+            }
+        </ol></section>
+        <section><h2>Source types</h2><ol class="priority-order" aria-label="Source type priorities">
+            @for (var i = 0; i < Preferences.SourceTypes.Count; i++)
+            {
+                var index = i;
+                var type = Preferences.SourceTypes[index];
+                var label = FarmingPreferences.Label(type);
+                <li class="source-priority" @key="type"><input type="checkbox" id="@ControlId("source", type.ToString(), "use")" checked="@(!Preferences.DisabledSourceTypes.Contains(type))" aria-label="@($"Use {label}")" @onchange="() => ToggleType(type)" /><span class="priority-number">@(index + 1)</span><label for="@ControlId("source", type.ToString(), "use")" class="@(Preferences.DisabledSourceTypes.Contains(type) ? "priority-disabled" : "")">@label</label><div class="priority-buttons">
+                    <button type="button" id="@ControlId("source", type.ToString(), "up")" disabled="@(index == 0)" aria-label="@($"Move {label} up")" @onclick="() => MoveSourceType(index, -1)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 13 7-7 7 7" /></svg></button>
+                    <button type="button" id="@ControlId("source", type.ToString(), "down")" disabled="@(index == Preferences.SourceTypes.Count - 1)" aria-label="@($"Move {label} down")" @onclick="() => MoveSourceType(index, 1)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m3 7 7 7 7-7" /></svg></button>
+                </div></li>
+            }
+        </ol></section>
+    </div>
+</details>
+
+@code {
+    [Parameter, EditorRequired] public FarmingPreferences Preferences { get; set; } = new();
+    [Parameter] public EventCallback<FarmingPreferences> PreferencesChanged { get; set; }
+    private readonly string _id = $"priorities-{Guid.NewGuid():N}";
+    private string? _focusId;
+    private string ControlId(string group, string key, string direction) => $"{_id}-{group}-{key}-{direction}";
+
+    private async Task MoveCriterion(int index, int offset)
+    {
+        var order = Preferences.Criteria.ToList();
+        var next = index + offset;
+        if (next < 0 || next >= order.Count) return;
+        (order[index], order[next]) = (order[next], order[index]);
+        RememberFocus("criterion", order[next].ToString(), next, order.Count, offset);
+        await PreferencesChanged.InvokeAsync(new FarmingPreferences { Criteria = order, SourceTypes = [.. Preferences.SourceTypes], DisabledSourceTypes = [.. Preferences.DisabledSourceTypes] });
+    }
+
+    private async Task MoveSourceType(int index, int offset)
+    {
+        var order = Preferences.SourceTypes.ToList();
+        var next = index + offset;
+        if (next < 0 || next >= order.Count) return;
+        (order[index], order[next]) = (order[next], order[index]);
+        RememberFocus("source", order[next].ToString(), next, order.Count, offset);
+        await PreferencesChanged.InvokeAsync(new FarmingPreferences { Criteria = [.. Preferences.Criteria], SourceTypes = order, DisabledSourceTypes = [.. Preferences.DisabledSourceTypes] });
+    }
+
+    private Task ToggleType(FarmingSourceType type)
+    {
+        var disabled = Preferences.DisabledSourceTypes.ToHashSet();
+        if (!disabled.Add(type)) disabled.Remove(type);
+        return PreferencesChanged.InvokeAsync(new FarmingPreferences { Criteria = [.. Preferences.Criteria], SourceTypes = [.. Preferences.SourceTypes], DisabledSourceTypes = disabled });
+    }
+
+    private void RememberFocus(string group, string key, int index, int count, int offset)
+    {
+        var direction = offset < 0 ? "up" : "down";
+        if (index == 0) direction = "down";
+        else if (index == count - 1) direction = "up";
+        _focusId = ControlId(group, key, direction);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusId is not { } id) return;
+        _focusId = null;
+        await Js.InvokeVoidAsync("xc3UI.focusControl", id);
+    }
+}

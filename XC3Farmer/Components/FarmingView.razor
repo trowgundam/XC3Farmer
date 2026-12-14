@@ -1,0 +1,111 @@
+@using XC3Farmer.Models
+@using XC3Farmer.Services
+<div class="section-intro">
+    <div><h1>Farming planner</h1></div>
+    <span class="section-count">@_plannedMaterialCount @(_plannedMaterialCount == 1 ? "material" : "materials")</span>
+</div>
+<div class="toolbar farm-toolbar">
+    <label>Region<select @bind="_region"><option value="">All regions</option>@foreach (var region in _regions) { <option>@region</option> }</select></label>
+    <label>Maximum enemy level<input type="number" min="1" max="200" @bind="_maxLevel" @bind:after="ClampMaxLevel" /></label>
+    <label>Nearby radius<select @bind="_radius"><option value="75">75 units</option><option value="150">150 units</option><option value="300">300 units</option></select></label>
+    <button type="button" class="primary-button farm-recalculate" disabled="@(_calculating || !PlanChanged)" @onclick="Recalculate">@(_calculating ? "Calculating..." : "Recalculate")</button>
+</div>
+<FarmingPriorities Preferences="Preferences" PreferencesChanged="OnPreferencesChanged" />
+@if (IgnoredSources.Count > 0)
+{
+    <details class="ignored-sources"><summary>Ignored sources (@IgnoredSources.Count)</summary><ul>
+        @foreach (var source in Catalog.Sources.Where(s => IgnoredSources.Contains(s.Id)).OrderBy(s => s.Name))
+        {
+            <li><span>@source.Name <small>@source.Positions[0].Region</small></span><button class="text-button" aria-label="@($"Include source: {source.Name}")" @onclick="() => OnToggleSource.InvokeAsync(source.Id)">Include source</button></li>
+        }
+    </ul></details>
+}
+@if (_calculating)
+{
+    <p role="status" class="empty-state">Finding farming locations...</p>
+}
+else if (_stops.Count == 0)
+{
+    <div class="empty-state"><h3>No farming sources match</h3></div>
+}
+else
+{
+    <div class="farm-results">
+        @foreach (var (stop, index) in _stops.Select((s, i) => (s, i)))
+        {
+            var target = stop.Target;
+            <article class="farm-stop" @key="(target.Source.Id, target.Position)">
+                <div class="stop-number">@((index + 1).ToString("00"))</div>
+                <div class="stop-body">
+                    <div class="stop-heading"><div><p class="eyebrow">@target.Position.Region · @target.Position.Location</p><h3>@target.Source.Name</h3></div><span class="coverage">@stop.MaterialCount needed materials</span></div>
+                    <p class="stop-meta">@target.Source.TypeLabel @(target.Source.Kind == "Enemy" ? target.Source.LevelLabel : "") · X @target.Position.X.ToString("0") / Y @target.Position.Y.ToString("0") / Z @target.Position.Z.ToString("0")</p>
+                    @if (target.Source.Kind == "Fabricator") { <p class="spawn-condition">@target.Source.GoldCost.ToString("N0") G / batch · @target.Source.Requirements</p> }
+                    else if (target.Position.Requirements.Length > 0) { <p class="spawn-condition">@target.Position.Requirements</p> }
+                    <button class="text-button source-toggle" aria-label="@($"{(IgnoredSources.Contains(target.Source.Id) ? "Include" : "Ignore")} source: {target.Source.Name}")" @onclick="() => OnToggleSource.InvokeAsync(target.Source.Id)">@(IgnoredSources.Contains(target.Source.Id) ? "Include source" : "Ignore source")</button>
+                    <FarmingAreaTable Stop="stop" Items="_items" Needs="_needsById" Inventory="Inventory" IgnoredSources="IgnoredSources" OnToggleSource="OnToggleSource" OnSetInventory="OnSetInventory" />
+                    <details class="area-details"><summary>View spawn layout</summary><SpawnMap Target="target" Nearby="stop.Nearby" /></details>
+                </div>
+            </article>
+        }
+    </div>
+}
+<details class="method-note"><summary>Calculation details</summary><p>Ranking follows your priorities in order. Source type uses your source order. Lower enemy level compares maximum levels; noncombat sources count as level 0. Material yield scores the fraction of remaining requirements expected per defeat, batch, or collection.</p><p>A material roll selects an item by its weight among all eligible items for that enemy family and level. The displayed percentage is the chance within that roll. The enemy's material-drop trigger and roll count affect total yield. Estimates use the midpoint of the minimum and maximum roll counts, without food, Burst, or Lucky bonuses.</p><p>Nearby sources follow the same priorities. Up to five contribute 35% of their expected progress, reduced by distance, to the material-yield score. Results are spaced by the chosen radius. Terrain, travel time, and battle duration are not modeled.</p><p>Sources assume the main story and side quests are completed. One-time drops, temporary encounters, and sources with unresolved conditions are excluded. Fabricators use completed-game output tables. G costs are shown but do not affect ranking. Ignore unavailable sources to remove them from recommendations.</p></details>
+@code {
+    [Parameter, EditorRequired] public Catalog Catalog { get; set; } = new();
+    [Parameter, EditorRequired] public List<MaterialNeed> Needs { get; set; } = [];
+    [Parameter] public IReadOnlyDictionary<int, int> Inventory { get; set; } = new Dictionary<int, int>();
+    [Parameter] public HashSet<int> IgnoredSources { get; set; } = [];
+    [Parameter] public EventCallback<int> OnToggleSource { get; set; }
+    [Parameter] public FarmingPreferences Preferences { get; set; } = new();
+    [Parameter] public EventCallback<FarmingPreferences> OnPreferencesChanged { get; set; }
+    [Parameter] public EventCallback<(int ItemId, int Quantity)> OnSetInventory { get; set; }
+    private List<FarmStop> _stops = [];
+    private Dictionary<int, Material> _items = [];
+    private Dictionary<int, MaterialNeed> _needsById = [];
+    private List<string> _regions = [];
+    private string _region = "";
+    private int _maxLevel = 200;
+    private double _radius = 150;
+    private bool _calculating;
+    private bool _initialized;
+    private int _plannedMaterialCount;
+    private PlanInputs? _appliedInputs;
+    private bool PlanChanged => _appliedInputs is null || !CaptureInputs().Matches(_appliedInputs);
+
+    private sealed record PlanInputs(string Region, int MaxLevel, double Radius, (int Id, int Remaining)[] Remaining,
+        int[] Ignored, FarmingCriterion[] Criteria, FarmingSourceType[] SourceTypes, FarmingSourceType[] DisabledTypes)
+    {
+        public bool Matches(PlanInputs other) => Region == other.Region && MaxLevel == other.MaxLevel && Radius == other.Radius &&
+            Remaining.SequenceEqual(other.Remaining) && Ignored.SequenceEqual(other.Ignored) && Criteria.SequenceEqual(other.Criteria) &&
+            SourceTypes.SequenceEqual(other.SourceTypes) && DisabledTypes.SequenceEqual(other.DisabledTypes);
+    }
+
+    private PlanInputs CaptureInputs() => new(_region, Math.Clamp(_maxLevel, 1, 200), _radius,
+        Needs.Where(n => n.Remaining > 0).OrderBy(n => n.Item.Id).Select(n => (n.Item.Id, n.Remaining)).ToArray(),
+        IgnoredSources.Order().ToArray(), Preferences.Criteria.ToArray(), Preferences.SourceTypes.ToArray(), Preferences.DisabledSourceTypes.Order().ToArray());
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _items = Catalog.Items.ToDictionary(i => i.Id);
+        _needsById = Needs.ToDictionary(n => n.Item.Id);
+        _regions = Catalog.Sources.SelectMany(s => s.Positions).Select(p => p.Region).Distinct().Order().ToList();
+        if (!_initialized)
+        {
+            _initialized = true;
+            await Recalculate();
+        }
+    }
+    private void ClampMaxLevel() => _maxLevel = Math.Clamp(_maxLevel, 1, 200);
+    private async Task Recalculate()
+    {
+        var inputs = CaptureInputs();
+        var needs = Needs.ToList();
+        var preferences = new FarmingPreferences { Criteria = [.. inputs.Criteria], SourceTypes = [.. inputs.SourceTypes], DisabledSourceTypes = [.. inputs.DisabledTypes] };
+        _calculating = true;
+        await Task.Yield();
+        _stops = CraftingPlanner.Recommend(Catalog, needs, inputs.MaxLevel, inputs.Region, inputs.Radius, inputs.Ignored.ToHashSet(), preferences);
+        _plannedMaterialCount = _stops.SelectMany(s => s.Target.Drops.Concat(s.Nearby.SelectMany(n => n.Drops))).Select(d => d.ItemId).Distinct().Count();
+        _appliedInputs = inputs;
+        _calculating = false;
+    }
+}

@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components.Web;
+using XC3Farmer.Services;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 
 namespace XC3Farmer;
@@ -12,6 +13,8 @@ public class Program
         builder.RootComponents.Add<HeadOutlet>("head::after");
 
         builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+
+        builder.Services.AddScoped<ProgressStore>();
 
         await builder.Build().RunAsync();
     }

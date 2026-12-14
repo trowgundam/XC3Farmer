@@ -1,0 +1,12 @@
+<div class="quantity-control">
+    <button type="button" disabled="@(Value <= 0)" aria-label="@($"Decrease inventory: {Label}")" @onclick="() => SetValue(Value - 1)">−</button>
+    <input type="number" min="0" max="999999" step="1" aria-label="@($"Inventory: {Label}")" @bind:get="Value" @bind:set="SetValue" />
+    <button type="button" disabled="@(Value >= 999999)" aria-label="@($"Increase inventory: {Label}")" @onclick="() => SetValue(Value + 1)">+</button>
+</div>
+
+@code {
+    [Parameter] public int Value { get; set; }
+    [Parameter] public EventCallback<int> ValueChanged { get; set; }
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+    private Task SetValue(int quantity) => ValueChanged.InvokeAsync(Math.Clamp(quantity, 0, 999999));
+}

@@ -1,0 +1,58 @@
+@using XC3Farmer.Models
+<div class="source-list">
+    @if (Sources.Count == 0)
+    {
+        <p class="empty-inline">No repeatable source found.</p>
+    }
+    @foreach (var entry in Sources.Take(_limit))
+    {
+        var source = entry.Source;
+        var drop = entry.Drop;
+        <details class="source-entry @(IgnoredSources.Contains(source.Id) ? "ignored" : "")" @key="entry">
+            <summary>
+                <span><strong>@source.Name</strong><small>@source.TypeLabel @(source.Kind == "Enemy" ? source.LevelLabel : "") · @source.Positions[0].Region @if (source.GoldCost > 0) { <span>· @source.GoldCost.ToString("N0") G / batch</span> }</small></span>
+                <span class="source-rate">@drop.RollChance.ToString("P1")<small>@(source.Kind == "Enemy" ? "per roll" : "per item roll")</small></span>
+            </summary>
+            <div class="source-detail">
+                @if (drop.FirstKillOnly) { <p class="notice">First defeat only · excluded from recommendations</p> }
+                @if (drop.Conditional) { <p class="notice">@(source.Kind == "Fabricator" ? "Progress-dependent output" : "Conditional drop") · excluded from recommendations</p> }
+                @if (!source.Repeatable) { <p class="notice">Story encounter · excluded from recommendations</p> }
+                @if (source.Kind == "Enemy")
+                {
+                    <p>Material drop trigger: @drop.TriggerChance.ToString("P0"). @drop.RollsMin-@drop.RollsMax rolls. Estimated yield: @drop.Expected.ToString("0.###") per defeat, before bonuses.</p>
+                }
+                else if (source.Kind == "Collection")
+                {
+                    <p>@drop.RollsMin-@drop.RollsMax items per cluster. Estimated yield: @drop.Expected.ToString("0.###") of this material.</p>
+                }
+                else if (source.Kind == "Fabricator")
+                {
+                    <p>@source.GoldCost.ToString("N0") G / batch · @drop.RollsMin-@drop.RollsMax items · @source.Requirements</p>
+                    <p>Estimated yield: @drop.Expected.ToString("0.###") of this material per batch. Completed-game output table.</p>
+                }
+                else { <p>Harvest ether here. Channel yield varies.</p> }
+                <button class="text-button source-toggle" aria-label="@($"{(IgnoredSources.Contains(source.Id) ? "Include" : "Ignore")} source: {source.Name}")" @onclick="() => OnToggleSource.InvokeAsync(source.Id)">@(IgnoredSources.Contains(source.Id) ? "Include source" : "Ignore source")</button>
+                <ul class="spawn-list">
+                    @foreach (var position in source.Positions)
+                    {
+                        <li><strong>@position.Location</strong><span>X @position.X.ToString("0") · Y @position.Y.ToString("0") · Z @position.Z.ToString("0")</span>
+                        @if (position.Requirements.Length > 0) { <small>@position.Requirements</small> }</li>
+                    }
+                </ul>
+            </div>
+        </details>
+    }
+    @if (Sources.Count > _limit)
+    {
+        <button class="text-button" @onclick="() => _limit += 12">Show more sources (@(Sources.Count - _limit) remaining)</button>
+    }
+</div>
+@code {
+    [Parameter] public List<SourceDrop> Sources { get; set; } = [];
+    [Parameter] public int ItemId { get; set; }
+    [Parameter] public HashSet<int> IgnoredSources { get; set; } = [];
+    [Parameter] public EventCallback<int> OnToggleSource { get; set; }
+    private int _limit = 8;
+    private int _previousItem;
+    protected override void OnParametersSet() { if (_previousItem != ItemId) { _limit = 8; _previousItem = ItemId; } }
+}
