@@ -19,6 +19,25 @@ Requires .NET 10. No backend, accounts, or additional app dependencies.
 - Farming recommendations combine shared drops and nearby spawns. Region, enemy level, and distance filters apply to the whole recommendation.
 - The published PWA caches the app and catalog for offline use after its first successful load.
 
+## Deployment
+
+[GitHub Actions](.github/workflows/pages.yml) compiles the Release build, runs the planner/catalog checks, publishes the app, and verifies every offline asset hash. Pull requests run these checks without deploying. Changes to `main` deploy the checked artifact to GitHub Pages. The workflow also supports manual runs on `main`; documentation-only changes do not trigger a build.
+
+The repository's Pages publishing source must be **GitHub Actions**. Deployment uses the `github-pages` environment and the workflow's built-in token, with Pages and OIDC write permissions limited to the deployment job. No deployment secret or game dump is needed. Actions are pinned to commit hashes.
+
+The workflow gets the URL prefix from GitHub Pages and updates the base element **before** publishing, so offline integrity hashes match the final HTML. The service worker derives its base URL and cache names from its registration scope, which supports repository paths and root/custom-domain hosting without deleting another app's caches.
+
+To verify a repository-path build locally:
+
+```sh
+python tools/set_pages_base.py /XC3Farmer
+dotnet publish XC3Farmer -c Release -o artifacts/pages
+python tools/set_pages_base.py ''
+node tests/check-pages.mjs artifacts/pages/wwwroot /XC3Farmer
+```
+
+The second Python command restores the development base path. The published artifact keeps its repository prefix. The artifact check uses Node's standard library and verifies offline navigation and cache isolation at both root and repository URLs.
+
 ## Data
 
 The catalog comes from the supplied Switch base game, update v655360, and DLC archives in `Non-Git Resources`. Main-game `Craft` recipes are used; Future Redeemed's `Craft2` recipes and maps are excluded. Nopon Coins are omitted.
